@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>НейроШкола — учимся пользоваться нейросетями</title>
+<style>
+/* ============ ПЕРЕМЕННЫЕ / ТЕМЫ ============ */
+*{margin:0;padding:0;box-sizing:border-box}
+
+:root{
+  --bg:#0a0f1f;
+  --card:#141d38;
+  --text:#e9eefc;
+  --muted:#93a1c4;
+  --accent:#7c5cff;
+  --accent-2:#22d3ee;
+  --ok:#22c55e;
+  --bad:#ef4444;
+  --border:rgba(255,255,255,.09);
+  --shadow:0 20px 40px -20px rgba(0,0,0,.75);
+  --header-bg:rgba(10,15,31,.72);
+  --input-bg:rgba(255,255,255,.05);
+}
+body.light{
+  --bg:#f4f6fc;
+  --card:#ffffff;
+  --text:#0e1730;
+  --muted:#5a6a8c;
+  --border:rgba(14,23,48,.11);
+  --shadow:0 20px 40px -24px rgba(20,35,80,.35);
+  --header-bg:rgba(244,246,252,.8);
+  --input-bg:rgba(14,23,48,.04);
+}
+
+body{
+  font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.65;
+  overflow-x:hidden;
+  transition:background .35s ease,color .35s ease;
+}
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(700px 500px at 8% -8%, rgba(124,92,255,.25), transparent 60%),
+    radial-gradient(700px 500px at 92% 2%, rgba(34,211,238,.18), transparent 60%);
+}
+body.light::before{
+  background:
+    radial-gradient(700px 500px at 8% -8%, rgba(124,92,255,.16), transparent 60%),
+    radial-gradient(700px 500px at 92% 2%, rgba(34,211,238,.14), transparent 60%);
+}
+
+.container{max-width:1150px;margin:0 auto;padding:0 20px}
+.hidden{display:none !important}
+
+/* ============ ПОЛОСА ПРОКРУТКИ ============ */
+.progress-bar{
+  position:fixed;top:0;left:0;height:3px;width:0;z-index:300;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  transition:width .08s linear;
+}
+
+/* ============ ХЕДЕР ============ */
+.header{
+  position:sticky;top:0;z-index:200;
+  background:var(--header-bg);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.logo{
+  font-weight:800;font-size:1.12rem;text-decoration:none;color:var(--text);
+  display:flex;align-items:center;gap:8px;white-space:nowrap;
+}
+.logo span{
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{
+  color:var(--muted);text-decoration:none;font-size:.92rem;
+  padding:8px 13px;border-radius:10px;transition:.2s;white-space:nowrap;
+}
+.nav-links a:hover{color:var(--text);background:rgba(124,92,255,.15)}
+.nav-right{display:flex;align-items:center;gap:8px}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
+  background:transparent;color:var(--text);cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:.2s;
+}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.burger{display:none}
+
+@media(max-width:900px){
+  .nav-links{
+    position:absolute;top:66px;left:0;right:0;
+    flex-direction:column;align-items:stretch;
+    background:var(--card);border-bottom:1px solid var(--border);
+    padding:12px;gap:4px;display:none;box-shadow:var(--shadow);
+  }
+  .nav-links.open{display:flex}
+  .nav-links a{padding:12px 14px}
+  .burger{display:flex}
+}
+
+/* ============ HERO ============ */
+.hero{padding:86px 0 56px;text-align:center}
+.hero h1{
+  font-size:clamp(2rem,5.2vw,3.5rem);font-weight:800;
+  letter-spacing:-.025em;line-height:1.12;
+}
+.gradient{
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hero p{max-width:660px;margin:20px auto 0;color:var(--muted);font-size:1.07rem}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+
+.stats{display:flex;gap:34px;justify-content:center;flex-wrap:wrap;margin-top:52px}
+.stat{text-align:center}
+.stat b{
+  display:block;font-size:1.7rem;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.stat small{color:var(--muted);font-size:.85rem}
+
+/* ============ КНОПКИ ============ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:13px 26px;border-radius:12px;border:none;cursor:pointer;
+  font-size:.97rem;font-weight:600;text-decoration:none;transition:.25s;
+  font-family:inherit;
+}
+.btn-primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;box-shadow:0 10px 30px -12px var(--accent);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px -14px var(--accent)}
+.btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ============ СЕКЦИИ ============ */
+section{padding:66px 0}
+.section-title{
+  font-size:clamp(1.5rem,3.6vw,2.1rem);font-weight:800;
+  margin-bottom:12px;letter-spacing:-.015em;
+}
+.section-sub{color:var(--muted);max-width:700px;margin-bottom:36px;font-size:1rem}
+
+.grid{display:grid;gap:18px}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.grid-tools{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+
+.card{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:24px;transition:.3s;position:relative;overflow:hidden;
+}
+.card:hover{
+  transform:translateY(-4px);
+  border-color:rgba(124,92,255,.5);
+  box-shadow:var(--shadow);
+}
+.card h3{margin-bottom:8px;font-size:1.03rem;font-weight:700}
+.card p{color:var(--muted);font-size:.92rem}
+.card .icon{font-size:1.7rem;display:block;margin-bottom:12px}
+
+/* ============ ШАГИ ============ */
+.step-num{
+  position:absolute;top:16px;right:20px;font-size:2.6rem;font-weight:800;
+  color:rgba(124,92,255,.16);line-height:1;
+}
+
+/* ============ ФИЛЬТРЫ ============ */
+.filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
+.filter-btn{
+  padding:8px 18px;border-radius:999px;border:1px solid var(--border);
+  background:transparent;color:var(--muted);cursor:pointer;
+  font-family:inherit;font-size:.87rem;transition:.2s;font-weight:600;
+}
+.filter-btn:hover{color:var(--text);border-color:var(--accent)}
+.filter-btn.active{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;border-color:transparent;
+}
+
+/* ============ КАРТОЧКА ИНСТРУМЕНТА ============ */
+.tool-card{display:flex;flex-direction:column;gap:9px;text-decoration:none;color:inherit}
+.tool-card .tag{
+  font-size:.71rem;text-transform:uppercase;letter-spacing:.09em;
+  color:var(--accent-2);font-weight:800;
+}
+.tool-card .go{margin-top:auto;padding-top:8px;color:var(--accent);font-weight:700;font-size:.9rem}
+.tool-card:hover .go{letter-spacing:.02em}
+
+/* ============ КОНСТРУКТОР ПРОМПТА ============ */
+.builder{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:26px;
+}
+.pb-row{margin-bottom:16px}
+.pb-row label{
+  display:block;font-size:.85rem;color:var(--muted);
+  margin-bottom:6px;font-weight:600;
+}
+.pb-row select,.pb-row input{
+  width:100%;padding:12px 14px;border-radius:12px;
+  border:1px solid var(--border);background:var(--input-bg);
+  color:var(--text);font-family:inherit;font-size:.95rem;outline:none;
+  transition:.2s;
+}
+.pb-row select:focus,.pb-row input:focus{border-color:var(--accent)}
+.pb-row select option{background:var(--card);color:var(--text)}
+.pb-output{
+  margin-top:18px;padding:18px;border-radius:14px;
+  background:rgba(124,92,255,.10);
+  border:1px dashed rgba(124,92,255,.45);
+  font-size:.95rem;line-height:1.6;min-height:70px;white-space:pre-wrap;
+}
+.pb-output b{color:var(--accent-2)}
+
+/* ============ ТЕСТ ============ */
+.quiz-head{
+  display:flex;justify-content:space-between;align-items:center;
+  flex-wrap:wrap;gap:12px;margin-bottom:22px;
+}
+.quiz-live{
+  font-size:.9rem;color:var(--muted);
+  background:var(--card);border:1px solid var(--border);
+  padding:8px 16px;border-radius:999px;
+}
+.quiz-live b{color:var(--accent-2)}
+
+.question{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:22px;margin-bottom:16px;
+}
+.question h4{
+  font-size:1.02rem;font-weight:700;margin-bottom:16px;
+  display:flex;gap:12px;align-items:flex-start;line-height:1.45;
+}
+.q-num{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:28px;height:28px;border-radius:9px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;font-size:.84rem;font-weight:800;flex-shrink:0;
+}
+.options{display:flex;flex-direction:column;gap:10px}
+.option{
+  display:flex;gap:12px;align-items:flex-start;text-align:left;
+  padding:14px 16px;border:1px solid var(--border);border-radius:13px;
+  background:var(--input-bg);color:var(--text);cursor:pointer;
+  font-family:inherit;font-size:.94rem;transition:.2s;line-height:1.5;
+}
+.option:hover:not(.disabled){border-color:var(--accent);transform:translateX(4px)}
+.option.disabled{cursor:default;opacity:.95}
+.option.correct{border-color:var(--ok);background:rgba(34,197,94,.14)}
+.option.wrong{border-color:var(--bad);background:rgba(239,68,68,.14)}
+.letter{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:26px;height:26px;border-radius:8px;
+  background:rgba(124,92,255,.18);color:var(--accent);
+  font-weight:800;font-size:.8rem;flex-shrink:0;
+}
+.explanation{
+  margin-top:14px;padding:13px 16px;border-radius:12px;
+  background:rgba(34,211,238,.09);
+  border-left:3px solid var(--accent-2);
+  font-size:.9rem;color:var(--muted);
+}
+.explanation strong{color:var(--text)}
+
+.result{
+  background:var(--card);border:1px solid var(--border);border-radius:20px;
+  padding:34px;text-align:center;margin-top:24px;
+  animation:pop .45s ease;
+}
+@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
+.result .emoji{font-size:3.2rem;display:block;margin-bottom:10px}
+.result .pct{
+  font-size:3.2rem;font-weight:800;line-height:1;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.result h3{font-size:1.25rem;margin:14px 0 8px}
+.result p{color:var(--muted);margin-bottom:22px}
+
+/* ============ АНИМАЦИЯ ПОЯВЛЕНИЯ ============ */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:none}
+
+/* ============ ФУТЕР ============ */
+.footer{
+  border-top:1px solid var(--border);padding:34px 0;margin-top:40px;
+  text-align:center;color:var(--muted);font-size:.88rem;
+}
+.footer a{color:var(--accent);text-decoration:none}
+.footer a:hover{text-decoration:underline}
+
+/* ============ СКРОЛЛБАР ============ */
+::-webkit-scrollbar{width:10px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:rgba(124,92,255,.4);border-radius:10px}
+::-webkit-scrollbar-thumb:hover{background:rgba(124,92,255,.65)}
+
+@media(max-width:600px){
+  section{padding:50px 0}
+  .hero{padding:56px 0 40px}
+  .question{padding:18px}
+  .builder{padding:18px}
+  .result{padding:24px}
+}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<!-- ============ ХЕДЕР ============ -->
+<header class="header">
+  <div class="container nav">
+    <a href="#home" class="logo">🧠 Нейро<span>Школа</span></a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#what">Что это</a>
+      <a href="#how">Как работает</a>
+      <a href="#tools">Нейросети</a>
+      <a href="#prompts">Промпты</a>
+      <a href="#safety">Безопасность</a>
+      <a href="#quiz">Тест</a>
+    </nav>
+
+    <div class="nav-right">
+      <button class="icon-btn" id="themeBtn" title="Сменить тему">🌙</button>
+      <button class="icon-btn burger" id="burger" title="Меню">☰</button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="home">
+  <div class="container">
+    <h1>Научись понимать<br><span class="gradient">нейросети</span> за 15 минут</h1>
+    <p>
+      Простой курс для школьников и всех, кто хочет разобраться, как работают
+      искусственный интеллект и нейросети, где их применять и как задавать
+      правильные вопросы.
+    </p>
+    <div class="hero-btns">
+      <a href="#what" class="btn btn-primary">🚀 Начать обучение</a>
+      <a href="#quiz" class="btn btn-ghost">📝 Пройти тест</a>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><b>18+</b><small>популярных сервисов</small></div>
+      <div class="stat"><b>12</b><small>вопросов в тесте</small></div>
+      <div class="stat"><b>4</b><small>шага обучения</small></div>
+      <div class="stat"><b>100%</b><small>бесплатно</small></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ЧТО ТАКОЕ НЕЙРОСЕТЬ ============ -->
+<section id="what">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="section-title">🤔 Что такое нейросеть?</h2>
+      <p class="section-sub">
+        Нейросеть (искусственная нейронная сеть) — это математическая модель,
+        принцип работы которой подсказан строением человеческого мозга.
+        Она не «думает» как человек, а находит закономерности в огромных
+        объёмах данных и на их основе делает выводы.
+      </p>
+    </div>
+
+    <div class="grid grid-3 reveal">
+      <div class="card">
+        <span class="icon">🧩</span>
+        <h3>Это математика, а не магия</h3>
+        <p>
+          Внутри — миллионы чисел (параметров) и операции умножения и сложения.
+          Никакого сознания там нет: только расчёты и статистика.
+        </p>
+      </div>
+      <div class="card">
+        <span class="icon">📚</span>
+        <h3>Учится на примерах</h3>
+        <p>
+          Чтобы нейросеть распознавала котиков, ей нужно показать тысячи
+          фотографий котиков. Чем больше и качественнее примеры — тем лучше результат.
+        </p>
+      </div>
+      <div class="card">
+        <span class="icon">🌍</span>
+        <h3>Применяется везде</h3>
+        <p>
+          Перевод текстов, распознавание речи, медицинская диагностика,
+          генерация картинок, беспилотные автомобили, рекомендации фильмов.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ КАК РАБОТАЕТ ============ -->
+<section id="how">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="section-title">⚙️ Как нейросеть учится</h2>
+      <p class="section-sub">
+        Обучение нейросети похоже на обучение ученика: сначала теория,
+        потом практика, потом контрольная работа.
+      </p>
+    </div>
+
+    <div class="grid grid-4 reveal">
+      <div class="card">
+        <span class="step-num">01</span>
+        <span class="icon">📦</span>
+        <h3>Данные</h3>
+        <p>Собирают датасет — набор примеров: тексты, картинки, звуки, числа.</p>
+      </div>
+      <div class="card">
+        <span class="step-num">02</span>
+        <span class="icon">🔁</span>
+        <h3>Обучение</h3>
+        <p>Модель много раз пробует решить задачу и каждый раз исправляет свои параметры.</p>
+      </div>
+      <div class="card">
+        <span class="step-num">03</span>
+        <span class="icon">🧪</span>
+        <h3>Проверка</h3>
+        <p>Тестируют на примерах, которых модель раньше не видела. Смотрят на ошибки.</p>
+      </div>
+      <div class="card">
+        <span class="step-num">04</span>
+        <span class="icon">🚀</span>
+        <h3>Использование</h3>
+        <p>Готовая модель отвечает на запросы людей — это называют инференсом.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ПОПУЛЯРНЫЕ НЕЙРОСЕТИ ============ -->
+<section id="tools">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="section-title">🔗 Самые известные нейросети</h2>
+      <p class="section-sub">
+        Подборка популярных сервисов. Нажми на карточку — откроется
+        официальный сайт в новой вкладке. Выбери категорию, чтобы отфильтровать.
+      </p>
+    </div>
+
+    <div class="filters reveal" id="filters">
+      <button class="filter-btn active" data-filter="all">Все</button>
+      <button class="filter-btn" data-filter="text">📝 Текст и чат</button>
+      <button class="filter-btn" data-filter="image">🎨 Изображения</button>
+      <button class="filter-btn" data-filter="video">🎬 Видео</button>
+      <button class="filter-btn" data-filter="audio">🎧 Звук и музыка</button>
+    </div>
+
+    <div class="grid grid-tools reveal" id="toolsGrid">
+
+      <a class="card tool-card" data-category="text" href="https://chatgpt.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Текст · Чат</span>
+        <h3>ChatGPT</h3>
+        <p>Самая известная языковая модель от OpenAI. Отвечает на вопросы, пишет тексты, код и объясняет темы.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://claude.ai" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Текст · Чат</span>
+        <h3>Claude</h3>
+        <p>Ассистент от Anthropic. Славится аккуратными ответами и работой с длинными документами.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://gemini.google.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Текст · Мультимодальная</span>
+        <h3>Gemini</h3>
+        <p>Модель от Google: понимает текст, картинки, аудио и видео, интегрирована с сервисами Google.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://chat.deepseek.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Текст · Чат</span>
+        <h3>DeepSeek</h3>
+        <p>Мощная открытая модель, особенно сильна в математике и программировании.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://copilot.microsoft.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Текст · Ассистент</span>
+        <h3>Microsoft Copilot</h3>
+        <p>Помощник от Microsoft, встроенный в Windows и Office. Умеет искать в интернете и создавать картинки.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://www.perplexity.ai" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Поиск · Текст</span>
+        <h3>Perplexity</h3>
+        <p>ИИ-поисковик, который даёт ответы со ссылками на источники — идеален для учёбы.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://alice.yandex.ru" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Текст · Россия</span>
+        <h3>Алиса (YandexGPT)</h3>
+        <p>Российский ассистент Яндекса: отвечает на вопросы, помогает с текстами и поиском.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://giga.chat" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Текст · Россия</span>
+        <h3>GigaChat</h3>
+        <p>Нейросеть от Сбера. Понимает русский язык, генерирует тексты и изображения.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="text" href="https://gamma.app" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Презентации</span>
+        <h3>Gamma</h3>
+        <p>Создаёт красивые презентации, документы и лендинги из короткого описания.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="image" href="https://www.midjourney.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Изображения</span>
+        <h3>Midjourney</h3>
+        <p>Одна из самых качественных генераций картинок по текстовому описанию.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="image" href="https://openai.com/index/dall-e-3/" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Изображения</span>
+        <h3>DALL·E 3</h3>
+        <p>Генератор картинок от OpenAI, доступен внутри ChatGPT.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="image" href="https://stability.ai" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Изображения · Открытая</span>
+        <h3>Stable Diffusion</h3>
+        <p>Открытая модель генерации изображений, которую можно запустить даже на своём компьютере.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="image" href="https://fusionbrain.ai" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Изображения · Россия</span>
+        <h3>Kandinsky</h3>
+        <p>Российская нейросеть для генерации картинок от Сбера.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="image" href="https://leonardo.ai" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Изображения</span>
+        <h3>Leonardo AI</h3>
+        <p>Генератор иллюстраций и игровых артов с гибкими настройками стиля.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="video" href="https://runwayml.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Видео</span>
+        <h3>Runway</h3>
+        <p>Создаёт и редактирует видео с помощью ИИ: генерация сцен, удаление фона, монтаж.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="video" href="https://sora.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Видео</span>
+        <h3>Sora</h3>
+        <p>Видеогенератор от OpenAI: превращает текст в реалистичные видео.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="audio" href="https://elevenlabs.io" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Голос · Аудио</span>
+        <h3>ElevenLabs</h3>
+        <p>Синтез очень естественной речи: озвучка видео, аудиокниг и персонажей.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+      <a class="card tool-card" data-category="audio" href="https://suno.com" target="_blank" rel="noopener noreferrer">
+        <span class="tag">Музыка</span>
+        <h3>Suno</h3>
+        <p>Генерирует песни и музыку с вокалом по текстовому описанию.</p>
+        <span class="go">Открыть →</span>
+      </a>
+
+    </div>
+  </div>
+</section>
+
+<!-- ============ ПРОМПТЫ ============ -->
+<section id="prompts">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="section-title">💬 Как правильно задавать вопросы</h2>
+      <p class="section-sub">
+        Запрос к нейросети называется <b>промпт</b>. Хороший промпт — это
+        конкретная инструкция: кто ты, что нужно сделать и в каком виде.
+      </p>
+    </div>
+
+    <div class="grid grid-3 reveal" style="margin-bottom:32px">
+      <div class="card">
+        <span class="icon">🎯</span>
+        <h3>Будь конкретен</h3>
+        <p>Вместо «расскажи про космос» напиши «объясни, как образуются чёрные дыры, ученику 7 класса».</p>
+      </div>
+      <div class="card">
+        <span class="icon">🎭</span>
+        <h3>Задай роль</h3>
+        <p>«Ты — опытный учитель биологии». Это заметно меняет стиль и глубину ответа.</p>
+      </div>
+      <div class="card">
+        <span class="icon">📐</span>
+        <h3>Укажи формат</h3>
+        <p>«Ответь списком из 5 пунктов», «сделай таблицу», «напиши пошаговый план».</p>
+      </div>
+      <div class="card">
+        <span class="icon">🔁</span>
+        <h3>Уточняй</h3>
+        <p>Если ответ не подошёл — не начинай заново, а попроси исправить: «сделай короче, добавь примеры».</p>
+      </div>
+      <div class="card">
+        <span class="icon">🧠</span>
+        <h3>Думай вместе с ИИ</h3>
+        <p>Проси объяснить решение по шагам — так ты учишься, а не просто списываешь.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🔍</span>
+        <h3>Проверяй факты</h3>
+        <p>Нейросеть может уверенно ошибаться. Важные числа и даты всегда перепроверяй.</p>
+      </div>
+    </div>
+
+    <div class="reveal">
+      <h3 style="font-size:1.15rem;margin-bottom:16px">🛠 Конструктор промпта</h3>
+      <div class="builder">
+        <div class="pb-row">
+          <label>Кто должен отвечать (роль)</label>
+          <select id="pbRole">
+            <option>опытный учитель</option>
+            <option>строгий эксперт</option>
+            <option>дружелюбный наставник</option>
+            <option>креативный копирайтер</option>
+            <option>учёный-популяризатор</option>
+          </select>
+        </div>
+        <div class="pb-row">
+          <label>Что нужно сделать (задача)</label>
+          <input id="pbTask" type="text" placeholder="например: объяснить, что такое фотосинтез">
+        </div>
+        <div class="pb-row">
+          <label>В каком виде (формат)</label>
+          <select id="pbFormat">
+            <option>список из 5 пунктов</option>
+            <option>пошаговый план</option>
+            <option>таблица</option>
+            <option>краткое эссе</option>
+            <option>вопросы для самопроверки</option>
+          </select>
+        </div>
+        <div class="pb-output" id="pbOutput"></div>
+        <button class="btn btn-ghost" id="pbCopy" style="margin-top:16px">📋 Скопировать промпт</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ БЕЗОПАСНОСТЬ ============ -->
+<section id="safety">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="section-title">🛡 Безопасность при работе с ИИ</h2>
+      <p class="section-sub">
+        Нейросети — инструмент. Как и любой инструмент, важно использовать его
+        ответственно и не во вред себе и другим.
+      </p>
+    </div>
+
+    <div class="grid grid-4 reveal">
+      <div class="card">
+        <span class="icon">🔒</span>
+        <h3>Не давай личные данные</h3>
+        <p>Не отправляй в чат адрес, телефон, пароли и документы — они могут сохраниться.</p>
+      </div>
+      <div class="card">
+        <span class="icon">✅</span>
+        <h3>Проверяй ответы</h3>
+        <p>ИИ может выдумывать факты. Сверяй важную информацию с учебником или надёжными сайтами.</p>
+      </div>
+      <div class="card">
+        <span class="icon">✍️</span>
+        <h3>Не выдавай чужое за своё</h3>
+        <p>Используй ИИ как помощника для учёбы, а не как способ списать готовое задание.</p>
+      </div>
+      <div class="card">
+        <span class="icon">🤝</span>
+        <h3>Уважай других</h3>
+        <p>Не создавай обидных или опасных материалов и не публикуй фото людей без разрешения.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ТЕСТ ============ -->
+<section id="quiz">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="section-title">📝 Тест: проверь себя</h2>
+      <p class="section-sub">
+        12 вопросов о нейросетях. Выбери вариант ответа — сразу увидишь,
+        правильно ли, и прочитаешь объяснение. В конце — твой результат.
+      </p>
+    </div>
+
+    <div class="quiz-head reveal">
+      <div class="quiz-live" id="quizLive">Пройдено: <b>0</b> из 12 · Правильных: <b>0</b></div>
+      <button class="btn btn-ghost" id="restartTop" style="padding:10px 20px;font-size:.88rem">🔄 Начать заново</button>
+    </div>
+
+    <div id="quizContainer"></div>
+
+    <div class="result hidden" id="quizResult"></div>
+  </div>
+</section>
+
+<!-- ============ ФУТЕР ============ -->
+<footer class="footer">
+  <div class="container">
+    <p>🧠 <b>НейроШкола</b> — учебный проект о нейросетях для школьников.</p>
+    <p style="margin-top:8px">
+      Все ссылки ведут на официальные сайты сервисов и открываются в новой вкладке.
+    </p>
+    <p style="margin-top:8px">© <span id="year"></span> НейроШкола</p>
+  </div>
+</footer>
+
+<script>
+/* =========================================================
+   1. ПОЛОСА ПРОКРУТКИ
+   ========================================================= */
+const progressBar = document.getElementById('progressBar');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement;
+  const scrolled = h.scrollTop / (h.scrollHeight - h.clientHeight) * 100;
+  progressBar.style.width = scrolled + '%';
+}, { passive: true });
+
+/* =========================================================
+   2. МОБИЛЬНОЕ МЕНЮ
+   ========================================================= */
+const burger = document.getElementById('burger');
+const navLinks = document.getElementById('navLinks');
+burger.addEventListener('click', () => navLinks.classList.toggle('open'));
+navLinks.querySelectorAll('a').forEach(a =>
+  a.addEventListener('click', () => navLinks.classList.remove('open'))
+);
+
+/* =========================================================
+   3. ПЕРЕКЛЮЧАТЕЛЬ ТЕМЫ
+   ========================================================= */
+const themeBtn = document.getElementById('themeBtn');
+function applyTheme(light) {
+  document.body.classList.toggle('light', light);
+  themeBtn.textContent = light ? '☀️' : '🌙';
+}
+let savedLight = false;
+try { savedLight = localStorage.getItem('neuro-theme') === 'light'; } catch (e) {}
+applyTheme(savedLight);
+themeBtn.addEventListener('click', () => {
+  const light = !document.body.classList.contains('light');
+  applyTheme(light);
+  try { localStorage.setItem('neuro-theme', light ? 'light' : 'dark'); } catch (e) {}
+});
+
+/* =========================================================
+   4. АНИМАЦИЯ ПОЯВЛЕНИЯ ПРИ СКРОЛЛЕ
+   ========================================================= */
+const revealEls = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window) {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        io.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+} else {
+  revealEls.forEach(el => el.classList.add('visible'));
+}
+
+/* =========================================================
+   5. ФИЛЬТР КАТАЛОГА НЕЙРОСЕТЕЙ
+   ========================================================= */
+const filterBtns = document.querySelectorAll('.filter-btn');
+const toolCards = document.querySelectorAll('.tool-card');
+
+filterBtns.forEach(btn => {
+  btn.addEventListener('click', () => {
+    filterBtns.forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const filter = btn.dataset.filter;
+
+    toolCards.forEach(card => {
+      const match = filter === 'all' || card.dataset.category === filter;
+      card.style.display = match ? '' : 'none';
+    });
+  });
+});
+
+/* =========================================================
+   6. КОНСТРУКТОР ПРОМПТА
+   ========================================================= */
+const pbRole = document.getElementById('pbRole');
+const pbTask = document.getElementById('pbTask');
+const pbFormat = document.getElementById('pbFormat');
+const pbOutput = document.getElementById('pbOutput');
+const pbCopy = document.getElementById('pbCopy');
+
+function buildPrompt() {
+  const role = pbRole.value;
+  const task = pbTask.value.trim() || 'объяснить новую тему простыми словами';
+  const format = pbFormat.value;
+
+  pbOutput.innerHTML =
+    'Ты — <b>' + role + '</b>.\n' +
+    'Задача: ' + task + '.\n' +
+    'Ответь в формате: <b>' + format + '</b>.\n' +
+    'Пиши понятным языком, структурированно и по делу. Если чего-то не знаешь — скажи об этом честно.';
+}
+
+pbRole.addEventListener('change', buildPrompt);
+pbTask.addEventListener('input', buildPrompt);
+pbFormat.addEventListener('change', buildPrompt);
+buildPrompt();
+
+pbCopy.addEventListener('click', () => {
+  const text = pbOutput.innerText;
+  const done = () => {
+    pbCopy.textContent = '✅ Скопировано!';
+    setTimeout(() => pbCopy.textContent = '📋 Скопировать промпт', 1800);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+  } else {
+    fallbackCopy(text, done);
+  }
+});
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); cb(); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+/* =========================================================
+   7. ТЕСТ
+   ========================================================= */
+const quizData = [
+  {
+    q: 'Что такое нейросеть простыми словами?',
+    options: [
+      'Программа, которая ищет информацию в интернете',
+      'Математическая модель, которая учится на данных и находит закономерности',
+      'Разновидность компьютерной мыши',
+      'База данных с готовыми ответами на все вопросы'
+    ],
+    correct: 1,
+    explanation: 'Нейросеть — это математическая модель, вдохновлённая строением мозга. Она обучается на примерах и находит в них закономерности.'
+  },
+  {
+    q: 'Что нужно нейросети, чтобы научиться решать задачу?',
+    options: [
+      'Данные — большое количество примеров',
+      'Только электричество',
+      'Готовые правильные ответы на все случаи',
+      'Клавиатура и мышь'
+    ],
+    correct: 0,
+    explanation: 'Обучение происходит на данных (датасете). Чем больше качественных примеров, тем лучше результат.'
+  },
+  {
+    q: 'Что такое промпт?',
+    options: [
+      'Ошибка в программе',
+      'Текстовая инструкция или запрос к нейросети',
+      'Название видеокарты',
+      'Тип файла с изображением'
+    ],
+    correct: 1,
+    explanation: 'Промпт — это запрос или инструкция, которую пользователь пишет нейросети. Чем точнее промпт, тем лучше ответ.'
+  },
+  {
+    q: 'Какая нейросеть предназначена для генерации изображений?',
+    options: ['ChatGPT', 'Midjourney', 'DeepSeek', 'Алиса'],
+    correct: 1,
+    explanation: 'Midjourney — один из самых известных генераторов изображений по текстовому описанию.'
+  },
+  {
+    q: 'Что называют «галлюцинацией» нейросети?',
+    options: [
+      'Сбой электропитания',
+      'Ситуацию, когда нейросеть уверенно выдаёт выдуманные факты',
+      'Отказ отвечать на вопрос',
+      'Ошибку при рисовании картинки'
+    ],
+    correct: 1,
+    explanation: 'Нейросеть может «придумать» несуществующий факт или источник и звучать при этом очень уверенно. Поэтому важные сведения нужно проверять.'
+  },
+  {
+    q: 'Что такое датасет?',
+    options: [
+      'Набор данных для обучения',
+      'Название программы',
+      'Тип нейросети',
+      'Скорость интернет-соединения'
+    ],
+    correct: 0,
+    explanation: 'Датасет — это организованный набор данных (тексты, картинки, числа), на котором обучают модель.'
+  },
+  {
+    q: 'Кто разработал ChatGPT?',
+    options: ['Google', 'OpenAI', 'Яндекс', 'Microsoft'],
+    correct: 1,
+    explanation: 'ChatGPT создан компанией OpenAI. Microsoft тесно сотрудничает с OpenAI, но разработчик модели — именно OpenAI.'
+  },
+  {
+    q: 'Как нейросеть «видит» текст?',
+    options: [
+      'Как набор отдельных букв',
+      'Как последовательность токенов — частей слов',
+      'Как картинки',
+      'Как звуковые волны'
+    ],
+    correct: 1,
+    explanation: 'Текст разбивается на токены — части слов или слова. Модель работает именно с последовательностью таких токенов.'
+  },
+  {
+    q: 'Нужно ли проверять факты, которые сообщает нейросеть?',
+    options: [
+      'Нет, она всегда права',
+      'Да, она может ошибаться',
+      'Только если это картинка',
+      'Нет, если вопрос был простой'
+    ],
+    correct: 1,
+    explanation: 'Нейросеть — не справочник. Она может ошибаться, поэтому даты, числа и важные факты стоит сверять с надёжными источниками.'
+  },
+  {
+    q: 'Что такое машинное обучение?',
+    options: [
+      'Обучение человека программированию',
+      'Способ, при котором программа учится на данных, а не по жёстко заданным правилам',
+      'Ремонт компьютеров',
+      'Компьютерная игра'
+    ],
+    correct: 1,
+    explanation: 'При машинном обучении программа сама находит закономерности в данных, вместо того чтобы работать по заранее прописанным правилам.'
+  },
+  {
+    q: 'Какая нейросеть лучше всего подойдёт, чтобы найти свежую информацию со ссылками на источники?',
+    options: ['Midjourney', 'Perplexity', 'ElevenLabs', 'Kandinsky'],
+    correct: 1,
+    explanation: 'Perplexity — это ИИ-поисковик: он отвечает на вопросы и приводит ссылки на источники, что удобно для учёбы.'
+  },
+  {
+    q: 'Какое правило безопасности важно соблюдать при работе с нейросетями?',
+    options: [
+      'Отправлять в чат свои пароли и адрес',
+      'Не сообщать личные данные и не публиковать чужие фото без разрешения',
+      'Полностью доверять любым ответам',
+      'Использовать ИИ, чтобы списывать контрольные'
+    ],
+    correct: 1,
+    explanation: 'Личные данные могут сохраниться на серверах, поэтому их лучше не отправлять. А чужие фото и работы нельзя публиковать без разрешения автора.'
+  }
+];
+
+const letters = ['А', 'Б', 'В', 'Г', 'Д'];
+const quizContainer = document.getElementById('quizContainer');
+const quizResult = document.getElementById('quizResult');
+const quizLive = document.getElementById('quizLive');
+
+let answeredCount = 0;
+let score = 0;
+
+function renderQuiz() {
+  quizContainer.innerHTML = '';
+  quizResult.classList.add('hidden');
+  quizResult.innerHTML = '';
+  answeredCount = 0;
+  score = 0;
+  updateLive();
+
+  quizData.forEach((item, qi) => {
+    const qEl = document.createElement('div');
+    qEl.className = 'question';
+
+    const h4 = document.createElement('h4');
+    h4.innerHTML = '<span class="q-num">' + (qi + 1) + '</span><span>' + item.q + '</span>';
+    qEl.appendChild(h4);
+
+    const opts = document.createElement('div');
+    opts.className = 'options';
+
+    item.options.forEach((optText, oi) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'option';
+      btn.innerHTML = '<span class="letter">' + letters[oi] + '</span><span>' + optText + '</span>';
+      btn.addEventListener('click', () => selectAnswer(qEl, opts, btn, oi, item));
+      opts.appendChild(btn);
+    });
+
+    qEl.appendChild(opts);
+
+    const expl = document.createElement('div');
+    expl.className = 'explanation hidden';
+    qEl.appendChild(expl);
+
+    quizContainer.appendChild(qEl);
+  });
+}
+
+function selectAnswer(qEl, optsEl, btn, chosenIndex, item) {
+  if (qEl.dataset.answered === '1') return;
+  qEl.dataset.answered = '1';
+
+  const allOptions = optsEl.querySelectorAll('.option');
+  allOptions.forEach((el, i) => {
+    el.classList.add('disabled');
+    if (i === item.correct) el.classList.add('correct');
+  });
+
+  const isCorrect = chosenIndex === item.correct;
+  if (!isCorrect) btn.classList.add('wrong');
+  else score++;
+
+  const expl = qEl.querySelector('.explanation');
+  expl.innerHTML = '<strong>' + (isCorrect ? '✅ Верно!' : '❌ Неверно.') + '</strong> ' + item.explanation;
+  expl.classList.remove('hidden');
+
+  answeredCount++;
+  updateLive();
+
+  if (answeredCount === quizData.length) showResult();
+}
+
+function updateLive() {
+  quizLive.innerHTML =
+    'Пройдено: <b>' + answeredCount + '</b> из ' + quizData.length +
+    ' · Правильных: <b>' + score + '</b>';
+}
+
+function showResult() {
+  const total = quizData.length;
+  const pct = Math.round(score / total * 100);
+
+  let emoji, title, text;
+  if (pct >= 90) {
+    emoji = '🏆';
+    title = 'Блестяще!';
+    text = 'Ты отлично разбираешься в нейросетях. Можно смело объяснять тему друзьям.';
+  } else if (pct >= 70) {
+    emoji = '🎉';
+    title = 'Хороший результат!';
+    text = 'Ты понимаешь основы. Осталось подтянуть пару деталей — перечитай разделы выше.';
+  } else if (pct >= 50) {
+    emoji = '📘';
+    title = 'Неплохо, но есть куда расти';
+    text = 'Половина материала уже освоена. Вернись к разделам «Что это» и «Как работает» и попробуй снова.';
+  } else {
+    emoji = '💪';
+    title = 'Пока рановато';
+    text = 'Не расстраивайся! Изучи материалы сайта и возвращайся — результат обязательно улучшится.';
+  }
+
+  quizResult.innerHTML =
+    '<span class="emoji">' + emoji + '</span>' +
+    '<div class="pct">' + pct + '%</div>' +
+    '<h3>' + title + '</h3>' +
+    '<p>Правильных ответов: <b>' + score + '</b> из <b>' + total + '</b>. ' + text + '</p>' +
+    '<button class="btn btn-primary" id="restartBtn">🔄 Пройти заново</button>';
+
+  quizResult.classList.remove('hidden');
+
+  document.getElementById('restartBtn').addEventListener('click', () => {
+    renderQuiz();
+    document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  quizResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+document.getElementById('restartTop').addEventListener('click', () => {
+  renderQuiz();
+  document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+renderQuiz();
+
+/* =========================================================
+   8. ГОД В ФУТЕРЕ
+   ========================================================= */
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
