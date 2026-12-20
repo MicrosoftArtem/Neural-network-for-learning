@@ -9,29 +9,36 @@
 *{margin:0;padding:0;box-sizing:border-box}
 
 :root{
-  --bg:#0a0f1f;
-  --card:#141d38;
-  --text:#e9eefc;
-  --muted:#93a1c4;
+  --bg:#070b18;
+  --card:#111a33;
+  --card-2:#0e1730;
+  --text:#eef2ff;
+  --muted:#8fa0c6;
   --accent:#7c5cff;
   --accent-2:#22d3ee;
+  --accent-3:#ff4d9d;
   --ok:#22c55e;
   --bad:#ef4444;
   --border:rgba(255,255,255,.09);
-  --shadow:0 20px 40px -20px rgba(0,0,0,.75);
-  --header-bg:rgba(10,15,31,.72);
-  --input-bg:rgba(255,255,255,.05);
+  --shadow:0 24px 50px -24px rgba(0,0,0,.85);
+  --header-bg:rgba(7,11,24,.72);
+  --input-bg:rgba(255,255,255,.045);
+  --glow:0 0 40px -10px rgba(124,92,255,.7);
 }
 body.light{
-  --bg:#f4f6fc;
+  --bg:#f2f5fd;
   --card:#ffffff;
-  --text:#0e1730;
+  --card-2:#f8faff;
+  --text:#0b1226;
   --muted:#5a6a8c;
-  --border:rgba(14,23,48,.11);
-  --shadow:0 20px 40px -24px rgba(20,35,80,.35);
-  --header-bg:rgba(244,246,252,.8);
-  --input-bg:rgba(14,23,48,.04);
+  --border:rgba(11,18,38,.1);
+  --shadow:0 24px 50px -28px rgba(20,35,80,.4);
+  --header-bg:rgba(242,245,253,.82);
+  --input-bg:rgba(11,18,38,.04);
+  --glow:0 0 40px -12px rgba(124,92,255,.5);
 }
+
+html{scroll-behavior:smooth}
 
 body{
   font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
@@ -39,65 +46,108 @@ body{
   color:var(--text);
   line-height:1.65;
   overflow-x:hidden;
-  transition:background .35s ease,color .35s ease;
+  transition:background .4s ease,color .4s ease;
 }
+
+/* ============ ФОНОВЫЙ CANVAS ============ */
+#neuralBg{
+  position:fixed;inset:0;z-index:-2;pointer-events:none;
+  opacity:.75;
+}
+body.light #neuralBg{opacity:.5}
+
 body::before{
   content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:
-    radial-gradient(700px 500px at 8% -8%, rgba(124,92,255,.25), transparent 60%),
-    radial-gradient(700px 500px at 92% 2%, rgba(34,211,238,.18), transparent 60%);
+    radial-gradient(800px 600px at 6% -10%, rgba(124,92,255,.3), transparent 62%),
+    radial-gradient(800px 600px at 96% 0%, rgba(34,211,238,.22), transparent 62%),
+    radial-gradient(700px 500px at 50% 110%, rgba(255,77,157,.14), transparent 60%);
 }
 body.light::before{
   background:
-    radial-gradient(700px 500px at 8% -8%, rgba(124,92,255,.16), transparent 60%),
-    radial-gradient(700px 500px at 92% 2%, rgba(34,211,238,.14), transparent 60%);
+    radial-gradient(800px 600px at 6% -10%, rgba(124,92,255,.16), transparent 62%),
+    radial-gradient(800px 600px at 96% 0%, rgba(34,211,238,.14), transparent 62%),
+    radial-gradient(700px 500px at 50% 110%, rgba(255,77,157,.08), transparent 60%);
 }
 
-.container{max-width:1150px;margin:0 auto;padding:0 20px}
+.container{max-width:1160px;margin:0 auto;padding:0 20px}
 .hidden{display:none !important}
 
-/* ============ ПОЛОСА ПРОКРУТКИ ============ */
+/* ============ ПРОГРЕСС ПРОКРУТКИ ============ */
 .progress-bar{
-  position:fixed;top:0;left:0;height:3px;width:0;z-index:300;
-  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  position:fixed;top:0;left:0;height:3px;width:0;z-index:400;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));
   transition:width .08s linear;
+  box-shadow:0 0 12px rgba(124,92,255,.8);
 }
 
 /* ============ ХЕДЕР ============ */
 .header{
-  position:sticky;top:0;z-index:200;
+  position:sticky;top:0;z-index:300;
   background:var(--header-bg);
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
   border-bottom:1px solid var(--border);
 }
-.nav{display:flex;align-items:center;justify-content:space-between;height:66px;gap:16px}
+.nav{display:flex;align-items:center;justify-content:space-between;height:68px;gap:16px}
 .logo{
-  font-weight:800;font-size:1.12rem;text-decoration:none;color:var(--text);
-  display:flex;align-items:center;gap:8px;white-space:nowrap;
+  font-weight:800;font-size:1.14rem;text-decoration:none;color:var(--text);
+  display:flex;align-items:center;gap:9px;white-space:nowrap;
+}
+.logo-icon{
+  width:34px;height:34px;border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;align-items:center;justify-content:center;font-size:1.05rem;
+  box-shadow:var(--glow);
 }
 .logo span{
   background:linear-gradient(90deg,var(--accent),var(--accent-2));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links{display:flex;gap:3px;align-items:center}
 .nav-links a{
-  color:var(--muted);text-decoration:none;font-size:.92rem;
-  padding:8px 13px;border-radius:10px;transition:.2s;white-space:nowrap;
+  color:var(--muted);text-decoration:none;font-size:.9rem;
+  padding:8px 13px;border-radius:10px;transition:.22s;white-space:nowrap;
+  position:relative;
 }
-.nav-links a:hover{color:var(--text);background:rgba(124,92,255,.15)}
+.nav-links a:hover{color:var(--text);background:rgba(124,92,255,.16)}
 .nav-right{display:flex;align-items:center;gap:8px}
+
+.dev-badge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border-radius:999px;
+  background:linear-gradient(135deg,rgba(124,92,255,.18),rgba(34,211,238,.18));
+  border:1px solid rgba(124,92,255,.4);
+  font-size:.78rem;font-weight:700;color:var(--text);
+  white-space:nowrap;text-decoration:none;transition:.22s;
+}
+.dev-badge:hover{
+  border-color:var(--accent);
+  box-shadow:var(--glow);
+  transform:translateY(-1px);
+}
+.dev-badge .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--ok);
+  box-shadow:0 0 8px var(--ok);
+  animation:pulse 2s infinite;
+}
+@keyframes pulse{50%{opacity:.4}}
+
 .icon-btn{
   width:38px;height:38px;border-radius:10px;border:1px solid var(--border);
   background:transparent;color:var(--text);cursor:pointer;font-size:1rem;
-  display:flex;align-items:center;justify-content:center;transition:.2s;
+  display:flex;align-items:center;justify-content:center;transition:.22s;
 }
-.icon-btn:hover{border-color:var(--accent);color:var(--accent)}
+.icon-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
 .burger{display:none}
 
+@media(max-width:1020px){
+  .dev-badge{display:none}
+}
 @media(max-width:900px){
   .nav-links{
-    position:absolute;top:66px;left:0;right:0;
+    position:absolute;top:68px;left:0;right:0;
     flex-direction:column;align-items:stretch;
     background:var(--card);border-bottom:1px solid var(--border);
     padding:12px;gap:4px;display:none;box-shadow:var(--shadow);
@@ -108,85 +158,129 @@ body.light::before{
 }
 
 /* ============ HERO ============ */
-.hero{padding:86px 0 56px;text-align:center}
+.hero{padding:90px 0 60px;text-align:center;position:relative}
+.hero-pill{
+  display:inline-flex;align-items:center;gap:9px;
+  padding:8px 18px;border-radius:999px;
+  background:rgba(124,92,255,.13);
+  border:1px solid rgba(124,92,255,.35);
+  color:var(--muted);font-size:.85rem;font-weight:600;
+  margin-bottom:26px;
+  animation:float 4s ease-in-out infinite;
+}
+@keyframes float{50%{transform:translateY(-6px)}}
+.hero-pill .dot{
+  width:7px;height:7px;border-radius:50%;
+  background:var(--accent-2);
+  box-shadow:0 0 10px var(--accent-2);
+}
+
 .hero h1{
-  font-size:clamp(2rem,5.2vw,3.5rem);font-weight:800;
-  letter-spacing:-.025em;line-height:1.12;
+  font-size:clamp(2.1rem,5.6vw,3.9rem);font-weight:800;
+  letter-spacing:-.028em;line-height:1.08;
 }
 .gradient{
-  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  background:linear-gradient(90deg,var(--accent),var(--accent-2),var(--accent-3));
+  background-size:200% auto;
   -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:shine 5s linear infinite;
 }
-.hero p{max-width:660px;margin:20px auto 0;color:var(--muted);font-size:1.07rem}
-.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:34px}
+@keyframes shine{to{background-position:200% center}}
 
-.stats{display:flex;gap:34px;justify-content:center;flex-wrap:wrap;margin-top:52px}
-.stat{text-align:center}
+.hero p{max-width:660px;margin:22px auto 0;color:var(--muted);font-size:1.08rem}
+.hero-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:36px}
+
+.stats{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));
+  gap:18px;max-width:760px;margin:56px auto 0;
+}
+.stat{
+  background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:20px 14px;transition:.3s;
+}
+.stat:hover{border-color:rgba(124,92,255,.5);transform:translateY(-3px);box-shadow:var(--shadow)}
 .stat b{
-  display:block;font-size:1.7rem;
+  display:block;font-size:1.9rem;font-weight:800;
   background:linear-gradient(90deg,var(--accent),var(--accent-2));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.stat small{color:var(--muted);font-size:.85rem}
+.stat small{color:var(--muted);font-size:.83rem}
 
 /* ============ КНОПКИ ============ */
 .btn{
-  display:inline-flex;align-items:center;justify-content:center;gap:8px;
-  padding:13px 26px;border-radius:12px;border:none;cursor:pointer;
-  font-size:.97rem;font-weight:600;text-decoration:none;transition:.25s;
-  font-family:inherit;
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  padding:14px 28px;border-radius:13px;border:none;cursor:pointer;
+  font-size:.97rem;font-weight:700;text-decoration:none;transition:.28s;
+  font-family:inherit;position:relative;overflow:hidden;
 }
 .btn-primary{
   background:linear-gradient(135deg,var(--accent),var(--accent-2));
-  color:#fff;box-shadow:0 10px 30px -12px var(--accent);
+  color:#fff;box-shadow:0 12px 34px -14px var(--accent);
 }
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 36px -14px var(--accent)}
+.btn-primary:hover{
+  transform:translateY(-3px);
+  box-shadow:0 20px 44px -16px var(--accent);
+}
+.btn-primary::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.28),transparent);
+  transform:translateX(-100%);
+}
+.btn-primary:hover::after{transform:translateX(100%);transition:transform .7s}
 .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--text)}
-.btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
 
 /* ============ СЕКЦИИ ============ */
-section{padding:66px 0}
+section{padding:70px 0;position:relative}
 .section-title{
-  font-size:clamp(1.5rem,3.6vw,2.1rem);font-weight:800;
-  margin-bottom:12px;letter-spacing:-.015em;
+  font-size:clamp(1.55rem,3.8vw,2.2rem);font-weight:800;
+  margin-bottom:14px;letter-spacing:-.018em;
 }
-.section-sub{color:var(--muted);max-width:700px;margin-bottom:36px;font-size:1rem}
+.section-sub{color:var(--muted);max-width:720px;margin-bottom:40px;font-size:1rem}
 
 .grid{display:grid;gap:18px}
-.grid-3{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
-.grid-4{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
-.grid-tools{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.grid-3{grid-template-columns:repeat(auto-fit,minmax(270px,1fr))}
+.grid-4{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.grid-tools{grid-template-columns:repeat(auto-fit,minmax(255px,1fr))}
 
 .card{
   background:var(--card);border:1px solid var(--border);border-radius:18px;
-  padding:24px;transition:.3s;position:relative;overflow:hidden;
+  padding:24px;transition:.32s;position:relative;overflow:hidden;
 }
+.card::before{
+  content:"";position:absolute;inset:0;border-radius:18px;
+  background:radial-gradient(400px 200px at var(--mx,50%) var(--my,50%),
+    rgba(124,92,255,.16), transparent 70%);
+  opacity:0;transition:opacity .3s;pointer-events:none;
+}
+.card:hover::before{opacity:1}
 .card:hover{
-  transform:translateY(-4px);
+  transform:translateY(-5px);
   border-color:rgba(124,92,255,.5);
   box-shadow:var(--shadow);
 }
-.card h3{margin-bottom:8px;font-size:1.03rem;font-weight:700}
-.card p{color:var(--muted);font-size:.92rem}
-.card .icon{font-size:1.7rem;display:block;margin-bottom:12px}
+.card h3{margin-bottom:8px;font-size:1.04rem;font-weight:700;position:relative;z-index:1}
+.card p{color:var(--muted);font-size:.92rem;position:relative;z-index:1}
+.card .icon{font-size:1.8rem;display:block;margin-bottom:12px;position:relative;z-index:1}
 
 /* ============ ШАГИ ============ */
 .step-num{
-  position:absolute;top:16px;right:20px;font-size:2.6rem;font-weight:800;
-  color:rgba(124,92,255,.16);line-height:1;
+  position:absolute;top:14px;right:20px;font-size:2.8rem;font-weight:800;
+  color:rgba(124,92,255,.14);line-height:1;
 }
 
 /* ============ ФИЛЬТРЫ ============ */
 .filters{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:26px}
 .filter-btn{
-  padding:8px 18px;border-radius:999px;border:1px solid var(--border);
+  padding:9px 19px;border-radius:999px;border:1px solid var(--border);
   background:transparent;color:var(--muted);cursor:pointer;
-  font-family:inherit;font-size:.87rem;transition:.2s;font-weight:600;
+  font-family:inherit;font-size:.87rem;transition:.22s;font-weight:600;
 }
 .filter-btn:hover{color:var(--text);border-color:var(--accent)}
 .filter-btn.active{
   background:linear-gradient(135deg,var(--accent),var(--accent-2));
   color:#fff;border-color:transparent;
+  box-shadow:0 8px 24px -10px var(--accent);
 }
 
 /* ============ КАРТОЧКА ИНСТРУМЕНТА ============ */
@@ -212,34 +306,111 @@ section{padding:66px 0}
   width:100%;padding:12px 14px;border-radius:12px;
   border:1px solid var(--border);background:var(--input-bg);
   color:var(--text);font-family:inherit;font-size:.95rem;outline:none;
-  transition:.2s;
+  transition:.22s;
 }
-.pb-row select:focus,.pb-row input:focus{border-color:var(--accent)}
+.pb-row select:focus,.pb-row input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,92,255,.18)}
 .pb-row select option{background:var(--card);color:var(--text)}
 .pb-output{
   margin-top:18px;padding:18px;border-radius:14px;
-  background:rgba(124,92,255,.10);
+  background:rgba(124,92,255,.1);
   border:1px dashed rgba(124,92,255,.45);
   font-size:.95rem;line-height:1.6;min-height:70px;white-space:pre-wrap;
 }
 .pb-output b{color:var(--accent-2)}
 
+/* ============ ИНТЕРАКТИВНЫЙ НЕЙРОН ============ */
+.neuron-wrap{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:26px;display:grid;grid-template-columns:1fr 1fr;gap:26px;align-items:center;
+}
+@media(max-width:760px){.neuron-wrap{grid-template-columns:1fr}}
+
+.neuron-visual{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:18px;padding:10px;
+}
+.n-inputs{display:flex;flex-direction:column;gap:16px}
+.n-node{
+  display:flex;align-items:center;gap:10px;
+  font-size:.85rem;color:var(--muted);
+}
+.n-dot{
+  width:38px;height:38px;border-radius:50%;
+  border:2px solid var(--accent);
+  background:rgba(124,92,255,.18);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;color:var(--text);font-size:.8rem;
+  transition:.3s;
+}
+.n-dot.active{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;box-shadow:0 0 20px rgba(124,92,255,.6);
+  transform:scale(1.1);
+}
+.n-arrow{
+  font-size:1.4rem;color:var(--accent);
+  animation:flow 1.6s ease-in-out infinite;
+}
+@keyframes flow{50%{transform:translateX(5px);color:var(--accent-2)}}
+
+.n-output{
+  width:64px;height:64px;border-radius:50%;
+  border:2px solid var(--accent-2);
+  background:rgba(34,211,238,.14);
+  display:flex;align-items:center;justify-content:center;
+  font-weight:800;font-size:1rem;color:var(--text);
+  transition:.35s;
+}
+.n-output.hot{
+  background:linear-gradient(135deg,var(--accent-2),var(--accent-3));
+  color:#fff;box-shadow:0 0 26px rgba(34,211,238,.7);
+  transform:scale(1.08);
+}
+
+.n-controls{display:flex;flex-direction:column;gap:14px}
+.n-control{font-size:.85rem;color:var(--muted)}
+.n-control .row{display:flex;justify-content:space-between;margin-bottom:4px}
+.n-control .val{color:var(--accent-2);font-weight:700}
+.n-control input[type=range]{
+  width:100%;-webkit-appearance:none;appearance:none;height:5px;border-radius:5px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  outline:none;cursor:pointer;
+}
+.n-control input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:18px;height:18px;border-radius:50%;
+  background:#fff;border:3px solid var(--accent);cursor:pointer;
+  box-shadow:0 2px 8px rgba(0,0,0,.4);
+}
+.n-control input[type=range]::-moz-range-thumb{
+  width:18px;height:18px;border-radius:50%;
+  background:#fff;border:3px solid var(--accent);cursor:pointer;
+}
+
+.n-formula{
+  grid-column:1/-1;margin-top:8px;padding:14px 18px;border-radius:12px;
+  background:rgba(34,211,238,.08);
+  border-left:3px solid var(--accent-2);
+  font-size:.87rem;color:var(--muted);
+}
+.n-formula b{color:var(--text)}
+
 /* ============ ТЕСТ ============ */
 .quiz-head{
   display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:12px;margin-bottom:22px;
+  flex-wrap:wrap;gap:14px;margin-bottom:22px;
 }
 .quiz-live{
   font-size:.9rem;color:var(--muted);
   background:var(--card);border:1px solid var(--border);
-  padding:8px 16px;border-radius:999px;
+  padding:9px 18px;border-radius:999px;
 }
 .quiz-live b{color:var(--accent-2)}
 
 .question{
   background:var(--card);border:1px solid var(--border);border-radius:18px;
-  padding:22px;margin-bottom:16px;
+  padding:22px;margin-bottom:16px;transition:.3s;
 }
+.question:hover{border-color:rgba(124,92,255,.35)}
 .question h4{
   font-size:1.02rem;font-weight:700;margin-bottom:16px;
   display:flex;gap:12px;align-items:flex-start;line-height:1.45;
@@ -255,52 +426,179 @@ section{padding:66px 0}
   display:flex;gap:12px;align-items:flex-start;text-align:left;
   padding:14px 16px;border:1px solid var(--border);border-radius:13px;
   background:var(--input-bg);color:var(--text);cursor:pointer;
-  font-family:inherit;font-size:.94rem;transition:.2s;line-height:1.5;
+  font-family:inherit;font-size:.94rem;transition:.22s;line-height:1.5;
 }
 .option:hover:not(.disabled){border-color:var(--accent);transform:translateX(4px)}
 .option.disabled{cursor:default;opacity:.95}
-.option.correct{border-color:var(--ok);background:rgba(34,197,94,.14)}
-.option.wrong{border-color:var(--bad);background:rgba(239,68,68,.14)}
+.option.correct{
+  border-color:var(--ok);background:rgba(34,197,94,.14);
+  animation:goodPulse .6s;
+}
+.option.wrong{
+  border-color:var(--bad);background:rgba(239,68,68,.14);
+  animation:badShake .5s;
+}
+@keyframes goodPulse{50%{box-shadow:0 0 0 5px rgba(34,197,94,.22)}}
+@keyframes badShake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-6px)}
+  75%{transform:translateX(6px)}
+}
 .letter{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:26px;height:26px;border-radius:8px;
   background:rgba(124,92,255,.18);color:var(--accent);
   font-weight:800;font-size:.8rem;flex-shrink:0;
 }
+.option.correct .letter{background:var(--ok);color:#fff}
+.option.wrong .letter{background:var(--bad);color:#fff}
+
 .explanation{
   margin-top:14px;padding:13px 16px;border-radius:12px;
   background:rgba(34,211,238,.09);
   border-left:3px solid var(--accent-2);
   font-size:.9rem;color:var(--muted);
+  animation:slideDown .4s ease;
 }
+@keyframes slideDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 .explanation strong{color:var(--text)}
 
+/* ============ РЕЗУЛЬТАТ С ПРОГРЕСС-КОЛЬЦОМ ============ */
 .result{
-  background:var(--card);border:1px solid var(--border);border-radius:20px;
-  padding:34px;text-align:center;margin-top:24px;
-  animation:pop .45s ease;
+  background:var(--card);border:1px solid var(--border);border-radius:22px;
+  padding:36px;text-align:center;margin-top:26px;
+  animation:pop .5s cubic-bezier(.2,.9,.3,1.2);
+  position:relative;overflow:hidden;
 }
-@keyframes pop{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:scale(1)}}
-.result .emoji{font-size:3.2rem;display:block;margin-bottom:10px}
-.result .pct{
-  font-size:3.2rem;font-weight:800;line-height:1;
+.result::before{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(500px 300px at 50% 0%, rgba(124,92,255,.18), transparent 70%);
+  pointer-events:none;
+}
+@keyframes pop{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:scale(1)}}
+
+.result-ring{
+  width:170px;height:170px;margin:0 auto 20px;position:relative;
+}
+.result-ring svg{transform:rotate(-90deg)}
+.result-ring circle{
+  fill:none;stroke-width:12;stroke-linecap:round;
+}
+.result-ring .bg{stroke:rgba(124,92,255,.14)}
+.result-ring .fg{
+  stroke:url(#ringGrad);
+  transition:stroke-dashoffset 1.6s cubic-bezier(.2,.9,.3,1);
+}
+.result-ring .pct-text{
+  position:absolute;inset:0;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;
+}
+.result-ring .pct-text b{
+  font-size:2.5rem;font-weight:800;line-height:1;
   background:linear-gradient(90deg,var(--accent),var(--accent-2));
   -webkit-background-clip:text;background-clip:text;color:transparent;
 }
-.result h3{font-size:1.25rem;margin:14px 0 8px}
-.result p{color:var(--muted);margin-bottom:22px}
+.result-ring .pct-text small{color:var(--muted);font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;margin-top:4px}
 
-/* ============ АНИМАЦИЯ ПОЯВЛЕНИЯ ============ */
-.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s ease,transform .6s ease}
-.reveal.visible{opacity:1;transform:none}
+.result .emoji{font-size:2.6rem;display:block;margin-bottom:6px}
+.result h3{font-size:1.3rem;margin:6px 0 10px}
+.result p{color:var(--muted);margin-bottom:22px;max-width:520px;margin-left:auto;margin-right:auto}
+.result-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* ============ ДОСТИЖЕНИЯ ============ */
+.achievements{
+  position:fixed;bottom:22px;right:22px;z-index:250;
+  display:flex;flex-direction:column;gap:10px;
+  pointer-events:none;
+}
+.toast{
+  background:var(--card);border:1px solid var(--accent);
+  border-radius:14px;padding:13px 18px;
+  display:flex;align-items:center;gap:11px;
+  box-shadow:0 14px 40px -12px rgba(124,92,255,.7);
+  animation:toastIn .45s cubic-bezier(.2,.9,.3,1.2);
+  max-width:290px;
+  pointer-events:auto;
+}
+@keyframes toastIn{from{opacity:0;transform:translateX(50px)}to{opacity:1;transform:none}}
+.toast.out{animation:toastOut .35s forwards}
+@keyframes toastOut{to{opacity:0;transform:translateX(50px)}}
+.toast .t-icon{font-size:1.4rem}
+.toast .t-text b{display:block;font-size:.88rem}
+.toast .t-text small{color:var(--muted);font-size:.78rem}
+
+/* ============ СЕРТИФИКАТ ============ */
+.certificate{
+  background:linear-gradient(135deg,rgba(124,92,255,.16),rgba(34,211,238,.16));
+  border:2px solid var(--accent);
+  border-radius:22px;padding:34px;text-align:center;
+  margin-top:26px;position:relative;overflow:hidden;
+  animation:pop .6s cubic-bezier(.2,.9,.3,1.2);
+}
+.certificate::before{
+  content:"★";position:absolute;font-size:22rem;
+  right:-60px;bottom:-100px;color:rgba(124,92,255,.08);
+  pointer-events:none;
+}
+.certificate .medal{font-size:3.4rem;display:block;margin-bottom:8px}
+.certificate h3{
+  font-size:1.5rem;font-weight:800;margin-bottom:6px;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.certificate p{color:var(--muted);margin-bottom:14px}
+.certificate .cert-name{
+  font-size:1.15rem;font-weight:800;color:var(--text);
+  margin:14px 0;padding:12px;border-radius:12px;
+  background:rgba(255,255,255,.05);border:1px dashed rgba(124,92,255,.4);
+}
+.certificate .cert-dev{
+  margin-top:20px;font-size:.85rem;color:var(--muted);
+}
+.certificate .cert-dev b{color:var(--accent-2)}
 
 /* ============ ФУТЕР ============ */
 .footer{
-  border-top:1px solid var(--border);padding:34px 0;margin-top:40px;
+  border-top:1px solid var(--border);padding:44px 0 32px;margin-top:40px;
   text-align:center;color:var(--muted);font-size:.88rem;
+  position:relative;
+}
+.footer-dev{
+  display:inline-flex;align-items:center;gap:14px;
+  padding:18px 26px;border-radius:18px;
+  background:linear-gradient(135deg,rgba(124,92,255,.12),rgba(34,211,238,.12));
+  border:1px solid rgba(124,92,255,.32);
+  margin-bottom:22px;
+  transition:.3s;
+}
+.footer-dev:hover{
+  border-color:var(--accent);
+  box-shadow:var(--glow);
+  transform:translateY(-3px);
+}
+.dev-avatar{
+  width:56px;height:56px;border-radius:50%;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.3rem;font-weight:800;color:#fff;
+  box-shadow:0 0 24px -4px var(--accent);
+}
+.dev-info{text-align:left}
+.dev-info small{
+  display:block;font-size:.72rem;text-transform:uppercase;
+  letter-spacing:.14em;color:var(--muted);font-weight:700;
+}
+.dev-info b{
+  font-size:1.12rem;font-weight:800;
+  background:linear-gradient(90deg,var(--accent),var(--accent-2));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
 }
 .footer a{color:var(--accent);text-decoration:none}
 .footer a:hover{text-decoration:underline}
+
+/* ============ АНИМАЦИЯ ПОЯВЛЕНИЯ ============ */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1)}
+.reveal.visible{opacity:1;transform:none}
 
 /* ============ СКРОЛЛБАР ============ */
 ::-webkit-scrollbar{width:10px}
@@ -309,26 +607,32 @@ section{padding:66px 0}
 ::-webkit-scrollbar-thumb:hover{background:rgba(124,92,255,.65)}
 
 @media(max-width:600px){
-  section{padding:50px 0}
-  .hero{padding:56px 0 40px}
+  section{padding:52px 0}
+  .hero{padding:58px 0 42px}
   .question{padding:18px}
   .builder{padding:18px}
-  .result{padding:24px}
+  .result{padding:26px}
+  .achievements{right:12px;bottom:12px;left:12px}
+  .toast{max-width:100%}
 }
 </style>
 </head>
 <body>
 
+<canvas id="neuralBg"></canvas>
 <div class="progress-bar" id="progressBar"></div>
 
 <!-- ============ ХЕДЕР ============ -->
 <header class="header">
   <div class="container nav">
-    <a href="#home" class="logo">🧠 Нейро<span>Школа</span></a>
+    <a href="#home" class="logo">
+      <span class="logo-icon">🧠</span>Нейро<span>Школа</span>
+    </a>
 
     <nav class="nav-links" id="navLinks">
       <a href="#what">Что это</a>
-      <a href="#how">Как работает</a>
+      <a href="#neuron">Нейрон</a>
+      <a href="#how">Как учится</a>
       <a href="#tools">Нейросети</a>
       <a href="#prompts">Промпты</a>
       <a href="#safety">Безопасность</a>
@@ -336,6 +640,9 @@ section{padding:66px 0}
     </nav>
 
     <div class="nav-right">
+      <a href="#developer" class="dev-badge" title="Разработчик">
+        <span class="dot"></span>Разработчик: Артем Номоконов
+      </a>
       <button class="icon-btn" id="themeBtn" title="Сменить тему">🌙</button>
       <button class="icon-btn burger" id="burger" title="Меню">☰</button>
     </div>
@@ -345,11 +652,12 @@ section{padding:66px 0}
 <!-- ============ HERO ============ -->
 <section class="hero" id="home">
   <div class="container">
-    <h1>Научись понимать<br><span class="gradient">нейросети</span> за 15 минут</h1>
+    <div class="hero-pill"><span class="dot"></span>Бесплатный курс · 15 минут</div>
+    <h1>Научись понимать<br><span class="gradient">нейросети</span> с нуля</h1>
     <p>
-      Простой курс для школьников и всех, кто хочет разобраться, как работают
-      искусственный интеллект и нейросети, где их применять и как задавать
-      правильные вопросы.
+      Простой и увлекательный курс для школьников и всех, кто хочет разобраться,
+      как работают искусственный интеллект и нейросети, где их применять
+      и как задавать правильные вопросы.
     </p>
     <div class="hero-btns">
       <a href="#what" class="btn btn-primary">🚀 Начать обучение</a>
@@ -357,10 +665,10 @@ section{padding:66px 0}
     </div>
 
     <div class="stats">
-      <div class="stat"><b>18+</b><small>популярных сервисов</small></div>
-      <div class="stat"><b>12</b><small>вопросов в тесте</small></div>
-      <div class="stat"><b>4</b><small>шага обучения</small></div>
-      <div class="stat"><b>100%</b><small>бесплатно</small></div>
+      <div class="stat"><b data-count="18">0</b><small>популярных сервисов</small></div>
+      <div class="stat"><b data-count="12">0</b><small>вопросов в тесте</small></div>
+      <div class="stat"><b data-count="4">0</b><small>шага обучения</small></div>
+      <div class="stat"><b data-count="100" data-suffix="%">0</b><small>бесплатно</small></div>
     </div>
   </div>
 </section>
@@ -402,6 +710,62 @@ section{padding:66px 0}
           Перевод текстов, распознавание речи, медицинская диагностика,
           генерация картинок, беспилотные автомобили, рекомендации фильмов.
         </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ИНТЕРАКТИВНЫЙ НЕЙРОН ============ -->
+<section id="neuron">
+  <div class="container">
+    <div class="reveal">
+      <h2 class="section-title">🧬 Собери свой нейрон</h2>
+      <p class="section-sub">
+        Один нейрон — это просто сумма: он берёт входные числа, умножает их
+        на «веса» и складывает. Подвигай ползунки и посмотри, как меняется результат.
+      </p>
+    </div>
+
+    <div class="neuron-wrap reveal">
+      <div class="neuron-visual">
+        <div class="n-inputs">
+          <div class="n-node"><span class="n-dot" id="nDot1">x₁</span><span>вход 1</span></div>
+          <div class="n-node"><span class="n-dot" id="nDot2">x₂</span><span>вход 2</span></div>
+          <div class="n-node"><span class="n-dot" id="nDot3">x₃</span><span>вход 3</span></div>
+        </div>
+        <div class="n-arrow">→</div>
+        <div class="n-output" id="nOutput">0</div>
+      </div>
+
+      <div class="n-controls">
+        <div class="n-control">
+          <div class="row"><span>Вход x₁</span><span class="val" id="vX1">1.0</span></div>
+          <input type="range" id="x1" min="0" max="1" step="0.05" value="1">
+        </div>
+        <div class="n-control">
+          <div class="row"><span>Вход x₂</span><span class="val" id="vX2">0.5</span></div>
+          <input type="range" id="x2" min="0" max="1" step="0.05" value="0.5">
+        </div>
+        <div class="n-control">
+          <div class="row"><span>Вход x₃</span><span class="val" id="vX3">0.2</span></div>
+          <input type="range" id="x3" min="0" max="1" step="0.05" value="0.2">
+        </div>
+        <div class="n-control">
+          <div class="row"><span>Вес w₁</span><span class="val" id="vW1">0.8</span></div>
+          <input type="range" id="w1" min="-1" max="1" step="0.05" value="0.8">
+        </div>
+        <div class="n-control">
+          <div class="row"><span>Вес w₂</span><span class="val" id="vW2">0.4</span></div>
+          <input type="range" id="w2" min="-1" max="1" step="0.05" value="0.4">
+        </div>
+        <div class="n-control">
+          <div class="row"><span>Вес w₃</span><span class="val" id="vW3">-0.3</span></div>
+          <input type="range" id="w3" min="-1" max="1" step="0.05" value="-0.3">
+        </div>
+      </div>
+
+      <div class="n-formula" id="nFormula">
+        <b>Формула:</b> выход = x₁·w₁ + x₂·w₂ + x₃·w₃
       </div>
     </div>
   </div>
@@ -719,7 +1083,8 @@ section{padding:66px 0}
       <h2 class="section-title">📝 Тест: проверь себя</h2>
       <p class="section-sub">
         12 вопросов о нейросетях. Выбери вариант ответа — сразу увидишь,
-        правильно ли, и прочитаешь объяснение. В конце — твой результат.
+        правильно ли, и прочитаешь объяснение. В конце получишь результат
+        и, если постараешься, сертификат.
       </p>
     </div>
 
@@ -731,19 +1096,41 @@ section{padding:66px 0}
     <div id="quizContainer"></div>
 
     <div class="result hidden" id="quizResult"></div>
+
+    <div class="certificate hidden" id="certificate">
+      <span class="medal">🏅</span>
+      <h3>Сертификат пройден</h3>
+      <p>Этот сертификат подтверждает, что ученик успешно разобрался в основах нейросетей.</p>
+      <div class="cert-name">Имя ученика: <span id="certName">Ученик</span></div>
+      <p style="font-size:.88rem;margin-bottom:0">
+        Курс «НейроШкола» · <span id="certDate"></span>
+      </p>
+      <div class="cert-dev">
+        Разработчик курса: <b>Артем Номоконов</b>
+      </div>
+    </div>
   </div>
 </section>
 
 <!-- ============ ФУТЕР ============ -->
-<footer class="footer">
+<footer class="footer" id="developer">
   <div class="container">
+    <div class="footer-dev">
+      <div class="dev-avatar">АН</div>
+      <div class="dev-info">
+        <small>Разработчик проекта</small>
+        <b>Артем Номоконов</b>
+      </div>
+    </div>
     <p>🧠 <b>НейроШкола</b> — учебный проект о нейросетях для школьников.</p>
     <p style="margin-top:8px">
       Все ссылки ведут на официальные сайты сервисов и открываются в новой вкладке.
     </p>
-    <p style="margin-top:8px">© <span id="year"></span> НейроШкола</p>
+    <p style="margin-top:8px">© <span id="year"></span> НейроШкола · Сделано с 💜</p>
   </div>
 </footer>
+
+<div class="achievements" id="achievements"></div>
 
 <script>
 /* =========================================================
@@ -784,7 +1171,92 @@ themeBtn.addEventListener('click', () => {
 });
 
 /* =========================================================
-   4. АНИМАЦИЯ ПОЯВЛЕНИЯ ПРИ СКРОЛЛЕ
+   4. АНИМИРОВАННЫЙ ФОН — НЕЙРОННАЯ СЕТЬ
+   ========================================================= */
+const canvas = document.getElementById('neuralBg');
+const ctx = canvas.getContext('2d');
+let nodes = [];
+let mouse = { x: -9999, y: -9999 };
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+  initNodes();
+}
+
+function initNodes() {
+  const count = Math.min(80, Math.floor(window.innerWidth / 20));
+  nodes = [];
+  for (let i = 0; i < count; i++) {
+    nodes.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      vx: (Math.random() - 0.5) * 0.45,
+      vy: (Math.random() - 0.5) * 0.45,
+      r: Math.random() * 1.8 + 0.8
+    });
+  }
+}
+
+function animateNeural() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  for (const n of nodes) {
+    n.x += n.vx;
+    n.y += n.vy;
+    if (n.x < 0 || n.x > canvas.width) n.vx *= -1;
+    if (n.y < 0 || n.y > canvas.height) n.vy *= -1;
+
+    const dx = n.x - mouse.x;
+    const dy = n.y - mouse.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist < 120 && dist > 0.1) {
+      n.x += (dx / dist) * 1.4;
+      n.y += (dy / dist) * 1.4;
+    }
+  }
+
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (d < 130) {
+        const alpha = (1 - d / 130) * 0.5;
+        ctx.strokeStyle = `rgba(124, 92, 255, ${alpha})`;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.stroke();
+      }
+    }
+  }
+
+  for (const n of nodes) {
+    const dx = n.x - mouse.x;
+    const dy = n.y - mouse.y;
+    const near = Math.hypot(dx, dy) < 150;
+    ctx.fillStyle = near ? 'rgba(34, 211, 238, 0.95)' : 'rgba(124, 92, 255, 0.75)';
+    ctx.beginPath();
+    ctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  requestAnimationFrame(animateNeural);
+}
+
+window.addEventListener('resize', resizeCanvas);
+window.addEventListener('mousemove', (e) => {
+  mouse.x = e.clientX;
+  mouse.y = e.clientY;
+}, { passive: true });
+window.addEventListener('mouseleave', () => { mouse.x = -9999; mouse.y = -9999; });
+
+resizeCanvas();
+animateNeural();
+
+/* =========================================================
+   5. АНИМАЦИЯ ПОЯВЛЕНИЯ ПРИ СКРОЛЛЕ
    ========================================================= */
 const revealEls = document.querySelectorAll('.reveal');
 if ('IntersectionObserver' in window) {
@@ -802,7 +1274,51 @@ if ('IntersectionObserver' in window) {
 }
 
 /* =========================================================
-   5. ФИЛЬТР КАТАЛОГА НЕЙРОСЕТЕЙ
+   6. АНИМАЦИЯ СЧЁТЧИКОВ В СТАТИСТИКЕ
+   ========================================================= */
+function animateCounter(el) {
+  const target = parseInt(el.dataset.count, 10);
+  const suffix = el.dataset.suffix || '';
+  const duration = 1400;
+  const start = performance.now();
+
+  function tick(now) {
+    const t = Math.min((now - start) / duration, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    el.textContent = Math.round(target * eased) + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+const counters = document.querySelectorAll('.stat b[data-count]');
+if ('IntersectionObserver' in window) {
+  const co = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounter(entry.target);
+        co.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => co.observe(c));
+} else {
+  counters.forEach(c => c.textContent = c.dataset.count + (c.dataset.suffix || ''));
+}
+
+/* =========================================================
+   7. ЭФФЕКТ ПОДСВЕТКИ КАРТОЧЕК ПОД КУРСОРОМ
+   ========================================================= */
+document.querySelectorAll('.card').forEach(card => {
+  card.addEventListener('mousemove', (e) => {
+    const rect = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+  });
+});
+
+/* =========================================================
+   8. ФИЛЬТР КАТАЛОГА НЕЙРОСЕТЕЙ
    ========================================================= */
 const filterBtns = document.querySelectorAll('.filter-btn');
 const toolCards = document.querySelectorAll('.tool-card');
@@ -821,7 +1337,69 @@ filterBtns.forEach(btn => {
 });
 
 /* =========================================================
-   6. КОНСТРУКТОР ПРОМПТА
+   9. ИНТЕРАКТИВНЫЙ НЕЙРОН
+   ========================================================= */
+const x1 = document.getElementById('x1');
+const x2 = document.getElementById('x2');
+const x3 = document.getElementById('x3');
+const w1 = document.getElementById('w1');
+const w2 = document.getElementById('w2');
+const w3 = document.getElementById('w3');
+
+const vX1 = document.getElementById('vX1');
+const vX2 = document.getElementById('vX2');
+const vX3 = document.getElementById('vX3');
+const vW1 = document.getElementById('vW1');
+const vW2 = document.getElementById('vW2');
+const vW3 = document.getElementById('vW3');
+
+const nDot1 = document.getElementById('nDot1');
+const nDot2 = document.getElementById('nDot2');
+const nDot3 = document.getElementById('nDot3');
+const nOutput = document.getElementById('nOutput');
+const nFormula = document.getElementById('nFormula');
+
+function updateNeuron() {
+  const a = parseFloat(x1.value);
+  const b = parseFloat(x2.value);
+  const c = parseFloat(x3.value);
+  const wa = parseFloat(w1.value);
+  const wb = parseFloat(w2.value);
+  const wc = parseFloat(w3.value);
+
+  vX1.textContent = a.toFixed(2);
+  vX2.textContent = b.toFixed(2);
+  vX3.textContent = c.toFixed(2);
+  vW1.textContent = wa.toFixed(2);
+  vW2.textContent = wb.toFixed(2);
+  vW3.textContent = wc.toFixed(2);
+
+  nDot1.classList.toggle('active', a > 0.5);
+  nDot2.classList.toggle('active', b > 0.5);
+  nDot3.classList.toggle('active', c > 0.5);
+
+  const sum = a * wa + b * wb + c * wc;
+  const out = sum > 0 ? Math.min(sum, 3) : 0;
+
+  nOutput.textContent = out.toFixed(2);
+  nOutput.classList.toggle('hot', out > 0.6);
+
+  nFormula.innerHTML =
+    '<b>Расчёт:</b> ' +
+    a.toFixed(2) + '·' + wa.toFixed(2) + ' + ' +
+    b.toFixed(2) + '·' + wb.toFixed(2) + ' + ' +
+    c.toFixed(2) + '·' + wc.toFixed(2) +
+    ' = <b>' + sum.toFixed(2) + '</b>' +
+    ' → выход: <b>' + out.toFixed(2) + '</b>';
+}
+
+[x1, x2, x3, w1, w2, w3].forEach(el =>
+  el.addEventListener('input', updateNeuron)
+);
+updateNeuron();
+
+/* =========================================================
+   10. КОНСТРУКТОР ПРОМПТА
    ========================================================= */
 const pbRole = document.getElementById('pbRole');
 const pbTask = document.getElementById('pbTask');
@@ -851,6 +1429,7 @@ pbCopy.addEventListener('click', () => {
   const done = () => {
     pbCopy.textContent = '✅ Скопировано!';
     setTimeout(() => pbCopy.textContent = '📋 Скопировать промпт', 1800);
+    unlockAchievement('copy', '📋 Копировщик', 'Ты скопировал промпт');
   };
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
@@ -871,7 +1450,30 @@ function fallbackCopy(text, cb) {
 }
 
 /* =========================================================
-   7. ТЕСТ
+   11. СИСТЕМА ДОСТИЖЕНИЙ
+   ========================================================= */
+const unlocked = new Set();
+const achievementsEl = document.getElementById('achievements');
+
+function unlockAchievement(key, title, subtitle) {
+  if (unlocked.has(key)) return;
+  unlocked.add(key);
+
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML =
+    '<span class="t-icon">🏆</span>' +
+    '<div class="t-text"><b>' + title + '</b><small>' + subtitle + '</small></div>';
+  achievementsEl.appendChild(toast);
+
+  setTimeout(() => {
+    toast.classList.add('out');
+    setTimeout(() => toast.remove(), 400);
+  }, 3200);
+}
+
+/* =========================================================
+   12. ТЕСТ
    ========================================================= */
 const quizData = [
   {
@@ -997,6 +1599,7 @@ const letters = ['А', 'Б', 'В', 'Г', 'Д'];
 const quizContainer = document.getElementById('quizContainer');
 const quizResult = document.getElementById('quizResult');
 const quizLive = document.getElementById('quizLive');
+const certificate = document.getElementById('certificate');
 
 let answeredCount = 0;
 let score = 0;
@@ -1005,6 +1608,7 @@ function renderQuiz() {
   quizContainer.innerHTML = '';
   quizResult.classList.add('hidden');
   quizResult.innerHTML = '';
+  certificate.classList.add('hidden');
   answeredCount = 0;
   score = 0;
   updateLive();
@@ -1092,21 +1696,83 @@ function showResult() {
     text = 'Не расстраивайся! Изучи материалы сайта и возвращайся — результат обязательно улучшится.';
   }
 
+  const circumference = 2 * Math.PI * 72;
+
   quizResult.innerHTML =
+    '<div class="result-ring">' +
+      '<svg width="170" height="170" viewBox="0 0 170 170">' +
+        '<defs>' +
+          '<linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">' +
+            '<stop offset="0%" stop-color="#7c5cff"/>' +
+            '<stop offset="100%" stop-color="#22d3ee"/>' +
+          '</linearGradient>' +
+        '</defs>' +
+        '<circle class="bg" cx="85" cy="85" r="72"></circle>' +
+        '<circle class="fg" cx="85" cy="85" r="72" ' +
+          'stroke-dasharray="' + circumference + '" ' +
+          'stroke-dashoffset="' + circumference + '"></circle>' +
+      '</svg>' +
+      '<div class="pct-text">' +
+        '<b>' + pct + '%</b>' +
+        '<small>результат</small>' +
+      '</div>' +
+    '</div>' +
     '<span class="emoji">' + emoji + '</span>' +
-    '<div class="pct">' + pct + '%</div>' +
     '<h3>' + title + '</h3>' +
     '<p>Правильных ответов: <b>' + score + '</b> из <b>' + total + '</b>. ' + text + '</p>' +
-    '<button class="btn btn-primary" id="restartBtn">🔄 Пройти заново</button>';
+    '<div class="result-actions">' +
+      '<button class="btn btn-primary" id="restartBtn">🔄 Пройти заново</button>' +
+      '<button class="btn btn-ghost" id="certBtn">🎓 Получить сертификат</button>' +
+    '</div>';
 
   quizResult.classList.remove('hidden');
+
+  // Анимируем прогресс-кольцо
+  requestAnimationFrame(() => {
+    const fg = quizResult.querySelector('.fg');
+    fg.style.strokeDashoffset = circumference - (circumference * pct / 100);
+  });
 
   document.getElementById('restartBtn').addEventListener('click', () => {
     renderQuiz();
     document.getElementById('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  document.getElementById('certBtn').addEventListener('click', () => {
+    showCertificate(pct);
+  });
+
+  // Достижения по результату
+  if (pct === 100) {
+    unlockAchievement('perfect', '🏆 Идеально!', 'Ты ответил на все вопросы верно');
+  } else if (pct >= 70) {
+    unlockAchievement('good', '🎉 Отличник', 'Результат 70% или выше');
+  }
+  unlockAchievement('quiz_done', '📝 Тест пройден', 'Ты завершил все вопросы');
+
   quizResult.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function showCertificate(pct) {
+  if (pct < 60) {
+    unlockAchievement('cert_try', '💪 Ещё немного!', 'Для сертификата нужно 60% или больше');
+    return;
+  }
+
+  const name = prompt('Введи своё имя для сертификата:', 'Ученик');
+  if (name === null) return;
+  const finalName = name.trim() || 'Ученик';
+
+  document.getElementById('certName').textContent = finalName;
+  const now = new Date();
+  const months = ['января','февраля','марта','апреля','мая','июня',
+                  'июля','августа','сентября','октября','ноября','декабря'];
+  document.getElementById('certDate').textContent =
+    now.getDate() + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+
+  certificate.classList.remove('hidden');
+  unlockAchievement('cert', '🎓 Сертификат получен', 'Ты прошёл курс «НейроШкола»');
+  certificate.scrollIntoView({ behavior: 'smooth', block: 'center' });
 }
 
 document.getElementById('restartTop').addEventListener('click', () => {
@@ -1117,7 +1783,41 @@ document.getElementById('restartTop').addEventListener('click', () => {
 renderQuiz();
 
 /* =========================================================
-   8. ГОД В ФУТЕРЕ
+   13. ДОСТИЖЕНИЕ ЗА ПРОКРУТКУ ВСЕХ РАЗДЕЛОВ
+   ========================================================= */
+const visitedSections = new Set();
+const sectionObserver = ('IntersectionObserver' in window)
+  ? new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          visitedSections.add(entry.target.id);
+          if (visitedSections.size >= 5) {
+            unlockAchievement('explorer', '🧭 Исследователь', 'Ты изучил основные разделы');
+          }
+        }
+      });
+    }, { threshold: 0.3 })
+  : null;
+
+if (sectionObserver) {
+  document.querySelectorAll('section[id]').forEach(s => sectionObserver.observe(s));
+}
+
+/* =========================================================
+   14. ДОСТИЖЕНИЕ ЗА ВЗАИМОДЕЙСТВИЕ С НЕЙРОНОМ
+   ========================================================= */
+let neuronTouched = false;
+[x1, x2, x3, w1, w2, w3].forEach(el => {
+  el.addEventListener('input', () => {
+    if (!neuronTouched) {
+      neuronTouched = true;
+      unlockAchievement('neuron', '🧬 Экспериментатор', 'Ты настроил свой нейрон');
+    }
+  });
+});
+
+/* =========================================================
+   15. ГОД В ФУТЕРЕ
    ========================================================= */
 document.getElementById('year').textContent = new Date().getFullYear();
 </script>
